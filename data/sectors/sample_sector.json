@@ -1,0 +1,45 @@
+{
+  "sector": "Commercial cleaning services",
+  "geography": "USA",
+  "customer_segment": "Offices",
+  "base_year": 2025,
+  "currency": "USD",
+  "method": "bottom-up",
+  "formula": "Number of target customers × adoption rate × annual spend per customer",
+  "demo_note": "The starting values below are illustrative assumptions only, not verified market facts or sourced estimates. Replace them with researched inputs before presenting this result.",
+  "inputs": [
+    {
+      "id": "number_of_target_customers",
+      "label": "Number of target customers",
+      "value": 10000,
+      "unit": "customers",
+      "type": "Assumption",
+      "source_name": "",
+      "source_url": "",
+      "source_date": "",
+      "notes": "Illustrative demo assumption only. Replace with a researched count for the selected geography and customer segment."
+    },
+    {
+      "id": "adoption_rate",
+      "label": "Adoption rate",
+      "value": 0.25,
+      "unit": "fraction",
+      "type": "Assumption",
+      "source_name": "",
+      "source_url": "",
+      "source_date": "",
+      "notes": "Illustrative demo assumption only. Replace with a researched adoption rate or a clearly justified proxy."
+    },
+    {
+      "id": "annual_spend_per_customer",
+      "label": "Annual spend per customer",
+      "value": 12000,
+      "unit": "USD/customer/year",
+      "type": "Assumption",
+      "source_name": "",
+      "source_url": "",
+      "source_date": "",
+      "notes": "Illustrative demo assumption only. Replace with researched annual spend per customer."
+    }
+  ]
+}
