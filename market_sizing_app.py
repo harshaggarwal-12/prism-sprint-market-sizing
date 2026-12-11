@@ -43,6 +43,30 @@ def _format_currency(value: float, currency: str) -> str:
     return f"{currency} {value:,.0f}"
 
 
+def _reset_to_example() -> None:
+    for key, default in (
+        ("sector", sector_pack["sector"]),
+        ("geography", sector_pack["geography"]),
+        ("customer_segment", sector_pack["customer_segment"]),
+        ("base_year", sector_pack["base_year"]),
+        ("currency", sector_pack["currency"]),
+        ("market_question", ""),
+        (
+            "number_of_target_customers",
+            input_by_id["number_of_target_customers"]["value"],
+        ),
+        ("adoption_rate_percent", input_by_id["adoption_rate"]["value"] * 100),
+        (
+            "annual_spend_per_customer",
+            input_by_id["annual_spend_per_customer"]["value"],
+        ),
+    ):
+        st.session_state[key] = default
+    for input_id, item in input_by_id.items():
+        for suffix in ("source_name", "source_url", "source_date", "type", "notes"):
+            st.session_state[f"{input_id}_{suffix}"] = item.get(suffix, "")
+
+
 st.set_page_config(
     page_title="TAM Dashboard",
     page_icon=":material/analytics:",
@@ -81,111 +105,6 @@ for input_id, item in input_by_id.items():
             item.get(suffix, ""),
         )
 
-with st.sidebar:
-    st.header("TAM inputs", icon=":material/tune:")
-    if st.button(
-        "Reset to example",
-        icon=":material/restart_alt:",
-        key="reset_to_example",
-    ):
-        for key, default in (
-            ("sector", sector_pack["sector"]),
-            ("geography", sector_pack["geography"]),
-            ("customer_segment", sector_pack["customer_segment"]),
-            ("base_year", sector_pack["base_year"]),
-            ("currency", sector_pack["currency"]),
-            ("market_question", ""),
-            (
-                "number_of_target_customers",
-                input_by_id["number_of_target_customers"]["value"],
-            ),
-            ("adoption_rate_percent", input_by_id["adoption_rate"]["value"] * 100),
-            (
-                "annual_spend_per_customer",
-                input_by_id["annual_spend_per_customer"]["value"],
-            ),
-        ):
-            st.session_state[key] = default
-        for input_id, item in input_by_id.items():
-            for suffix in ("source_name", "source_url", "source_date", "type", "notes"):
-                st.session_state[f"{input_id}_{suffix}"] = item.get(suffix, "")
-        st.rerun()
-
-    st.subheader("Sizing assumptions")
-    customers = st.number_input(
-        "Target customers",
-        min_value=0,
-        step=1,
-        key="number_of_target_customers",
-        help="The number of potential customers in the selected segment and geography.",
-    )
-    adoption_percent = st.number_input(
-        "Adoption rate (%)",
-        min_value=0.0,
-        max_value=100.0,
-        step=1.0,
-        key="adoption_rate_percent",
-        help="The share of target customers expected to buy this service.",
-    )
-    annual_spend = st.number_input(
-        f"Annual spend per customer ({st.session_state['currency']})",
-        min_value=0.0,
-        step=100.0,
-        key="annual_spend_per_customer",
-        help="Average annual service spend for one adopting customer.",
-    )
-
-    input_values = {
-        "number_of_target_customers": customers,
-        "adoption_rate": adoption_percent / 100,
-        "annual_spend_per_customer": annual_spend,
-    }
-    inputs = []
-    with st.expander("Sources and confidence", icon=":material/verified_user:"):
-        st.caption(
-            "Cite sourced estimates. For assumptions, explain the rationale in notes."
-        )
-        for input_id, item in input_by_id.items():
-            st.markdown(f"**{item['label']}**")
-            confidence_type = st.selectbox(
-                "Input classification",
-                INPUT_TYPES,
-                key=f"{input_id}_type",
-            )
-            if confidence_type == "Assumption":
-                st.caption("No external citation is required, but explain the assumption below.")
-            elif confidence_type == "AI estimate - unverified":
-                st.caption("This suggestion must be independently checked before use.")
-            source_name = st.text_input(
-                "Source name",
-                key=f"{input_id}_source_name",
-            )
-            source_url = st.text_input(
-                "Source URL",
-                key=f"{input_id}_source_url",
-                placeholder="https://...",
-            )
-            source_date = st.text_input(
-                "Source date",
-                key=f"{input_id}_source_date",
-                placeholder="YYYY-MM-DD",
-            )
-            notes = st.text_area(
-                "Notes and assumptions",
-                key=f"{input_id}_notes",
-            )
-            inputs.append(
-                {
-                    **item,
-                    "value": input_values[input_id],
-                    "source_name": source_name,
-                    "source_url": source_url,
-                    "source_date": source_date,
-                    "type": confidence_type,
-                    "notes": notes,
-                }
-            )
-
 st.title("TAM dashboard", icon=":material/analytics:")
 st.subheader("Describe your market")
 question = st.text_area(
@@ -211,6 +130,18 @@ if st.button(
         for field in ("sector", "geography", "customer_segment", "currency"):
             st.session_state[field] = parsed.get(field) or ""
         st.session_state["base_year"] = parsed.get("base_year") or sector_pack["base_year"]
+        for key in (
+            "number_of_target_customers",
+            "adoption_rate_percent",
+            "annual_spend_per_customer",
+        ):
+            st.session_state[key] = None
+        for input_id in input_by_id:
+            st.session_state[f"{input_id}_source_name"] = ""
+            st.session_state[f"{input_id}_source_url"] = ""
+            st.session_state[f"{input_id}_source_date"] = ""
+            st.session_state[f"{input_id}_type"] = "Assumption"
+            st.session_state[f"{input_id}_notes"] = ""
         missing_fields = [
             label
             for key, label in (
@@ -245,10 +176,102 @@ st.caption(
 )
 if sector_pack.get("demo_note"):
     st.warning(sector_pack["demo_note"])
-st.write(
-    "Open the sidebar to edit the market and assumptions. Results recalculate "
-    "automatically; add evidence before relying on an estimate."
-)
+
+with st.container(border=True):
+    st.subheader("What assumptions should we use?")
+    st.caption(
+        "To calculate annual TAM, provide these three inputs. Enter researched "
+        "figures or your own clearly labeled assumptions; the tool will not "
+        "invent market numbers."
+    )
+    assumption_columns = st.columns(3)
+    customers = assumption_columns[0].number_input(
+        "How many potential customers?",
+        min_value=0,
+        step=1,
+        key="number_of_target_customers",
+        placeholder="Enter customer count",
+        help="Potential customers in the selected geography and segment.",
+    )
+    adoption_percent = assumption_columns[1].number_input(
+        "What adoption rate should we assume (%)?",
+        min_value=0.0,
+        max_value=100.0,
+        step=1.0,
+        key="adoption_rate_percent",
+        placeholder="Enter a percentage",
+        help="The share of potential customers expected to buy this service.",
+    )
+    annual_spend = assumption_columns[2].number_input(
+        f"What is annual spend per customer ({st.session_state['currency']})?",
+        min_value=0.0,
+        step=100.0,
+        key="annual_spend_per_customer",
+        placeholder="Enter annual spend",
+        help="Average annual service spend for one adopting customer.",
+    )
+
+input_values = {
+    "number_of_target_customers": customers,
+    "adoption_rate": adoption_percent / 100 if adoption_percent is not None else None,
+    "annual_spend_per_customer": annual_spend,
+}
+
+with st.sidebar:
+    st.header("Evidence and controls", icon=":material/tune:")
+    st.button(
+        "Reset to example",
+        icon=":material/restart_alt:",
+        key="reset_to_example",
+        on_click=_reset_to_example,
+    )
+    with st.expander("Sources and confidence", icon=":material/verified_user:"):
+        st.caption(
+            "Cite sourced estimates. For assumptions, explain the rationale in notes."
+        )
+        inputs = []
+        for input_id, item in input_by_id.items():
+            st.markdown(f"**{item['label']}**")
+            confidence_type = st.selectbox(
+                "Input classification",
+                INPUT_TYPES,
+                key=f"{input_id}_type",
+            )
+            if confidence_type == "Assumption":
+                st.caption(
+                    "No external citation is required, but explain the assumption below."
+                )
+            elif confidence_type == "AI estimate - unverified":
+                st.caption("This suggestion must be independently checked before use.")
+            source_name = st.text_input(
+                "Source name",
+                key=f"{input_id}_source_name",
+            )
+            source_url = st.text_input(
+                "Source URL",
+                key=f"{input_id}_source_url",
+                placeholder="https://...",
+            )
+            source_date = st.text_input(
+                "Source date",
+                key=f"{input_id}_source_date",
+                placeholder="YYYY-MM-DD",
+            )
+            notes = st.text_area(
+                "Notes and assumptions",
+                key=f"{input_id}_notes",
+            )
+            inputs.append(
+                {
+                    **item,
+                    "value": input_values[input_id],
+                    "source_name": source_name,
+                    "source_url": source_url,
+                    "source_date": source_date,
+                    "type": confidence_type,
+                    "notes": notes,
+                }
+            )
 
 issue_rows = validate_inputs(inputs)
 evidence_rows = [
@@ -283,12 +306,12 @@ if issue_rows:
             alt="Missing source details and unverified estimates",
         )
 
-if any(value <= 0 for value in input_values.values()):
+if any(value is None for value in input_values.values()):
     with st.container(border=True):
-        st.subheader("Your TAM will appear here")
+        st.subheader("Answer the assumptions to calculate TAM")
         st.write(
-            "Enter a non-zero value for each sizing input in the left panel. "
-            "The sample sector pack contains placeholders, not market data."
+            "Fill in all three questions above. Zero is allowed when it is an "
+            "intentional value; blank inputs prevent a result from being shown."
         )
 else:
     try:
@@ -405,7 +428,7 @@ with st.expander("AI research support", icon=":material/auto_awesome:"):
                 alt="AI-generated unverified driver suggestions",
             )
 
-    if not any(value <= 0 for value in input_values.values()):
+    if not any(value is None for value in input_values.values()):
         if st.button("Explain this result", icon=":material/description:"):
             with st.spinner("Writing an explanation..."):
                 explanation = explain_result(

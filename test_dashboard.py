@@ -49,6 +49,38 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(app.text_input(key="customer_segment").value, "Offices")
         self.assertEqual(app.number_input(key="base_year").value, 2025)
         self.assertEqual(app.text_input(key="currency").value, "USD")
+        self.assertEqual(app.number_input(key="number_of_target_customers").value, None)
+        self.assertEqual(app.number_input(key="adoption_rate_percent").value, None)
+        self.assertEqual(app.number_input(key="annual_spend_per_customer").value, None)
+        self.assertFalse(app.metric)
+
+    def test_tam_calculates_after_user_enters_the_three_assumptions(self) -> None:
+        app = AppTest.from_file("app.py", default_timeout=10).run()
+        app.text_area(key="market_question").set_value(
+            "What is the annual TAM for commercial cleaning services "
+            "for offices in the USA in 2025?"
+        ).run()
+        app.button(key="extract_market_details").click().run()
+
+        app.number_input(key="number_of_target_customers").set_value(5000).run()
+        app.number_input(key="adoption_rate_percent").set_value(20.0).run()
+        app.number_input(key="annual_spend_per_customer").set_value(2000.0).run()
+
+        self.assertFalse(app.exception, app.exception)
+        self.assertEqual(
+            [metric.value for metric in app.metric],
+            ["USD 2.0M", "USD 1.8M", "USD 2.4M"],
+        )
+
+    def test_zero_adoption_is_a_valid_calculation_input(self) -> None:
+        app = AppTest.from_file("app.py", default_timeout=10).run()
+        app.number_input(key="adoption_rate_percent").set_value(0.0).run()
+
+        self.assertFalse(app.exception, app.exception)
+        self.assertEqual(
+            [metric.value for metric in app.metric],
+            ["USD 0", "USD 0", "USD 0"],
+        )
 
 
 if __name__ == "__main__":

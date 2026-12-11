@@ -19,12 +19,14 @@ Gemini, set `GEMINI_API_KEY` in a local `.env` file; never commit that file.
 ## Use the dashboard
 
 1. Type a sentence such as “What is the annual TAM for commercial cleaning
-   services for offices in the USA in 2025?” and select **Extract market
-   details**. Common fields are parsed locally; no API key is needed.
+   services for offices in the USA in 2025?” and select **Use this sentence**.
+   Common fields are parsed locally; no API key is needed.
 2. Review and edit the service industry, geography, segment, base year, and
    currency directly below the sentence.
-3. Open the sidebar to change the target customer count, adoption rate, and
-   annual spend. Results recalculate as you edit.
+3. Answer the three visible sizing questions: potential customer count,
+   expected adoption rate, and annual spend per adopting customer. Choosing a
+   new sentence clears the sample assumptions so they are not reused for a
+   different market. The TAM recalculates when all three inputs are provided.
 4. In the sidebar, expand **Sources and confidence**. Sourced estimates need a
    source name, URL, and date; assumptions need a written rationale.
 5. Review the TAM cards, sensitivity chart, calculation steps, and input
@@ -46,15 +48,16 @@ The displayed range applies a 10% downside and 20% upside adjustment to the
 base TAM. It is a scenario range, not a statistically derived confidence
 interval. Sensitivity changes each input by ±10% independently.
 
-## Share or deploy
+## Share
 
-The app is currently local and is not published on GitHub; `localhost` links
-work only on your computer. To get a shareable web link:
+The source code is public on
+[GitHub](https://github.com/harshaggarwal-12/prism-sprint-market-sizing).
+The interactive app is not hosted as a public web page. To share the tool as a
+ZIP, recipients can extract it, install `requirements.txt`, and run:
 
-1. Create a GitHub repository and upload the contents of the submission bundle.
-2. Connect that repository to Streamlit Community Cloud and select `app.py`.
-3. Deploy, then share the generated `streamlit.app` URL.
+```powershell
+py -3.10 -m streamlit run app.py
+```
 
-This publishing step requires your own GitHub/hosting account. Do not upload
-`.env`; configure any optional `GEMINI_API_KEY` in the hosting provider's secret
-settings instead.
+The calculator works without an API key. Keep `.env` and
+`.streamlit/secrets.toml` out of shared source bundles.
