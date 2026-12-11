@@ -42,6 +42,9 @@ The formula is:
 Target customers × adoption rate × annual spend per customer = annual TAM
 ```
 
+See [SUPPORTING_DOCUMENTATION.md](./SUPPORTING_DOCUMENTATION.md) for the worked
+KSA example, evidence classifications, sensitivity details, and limitations.
+
 ## Sample output: KSA residential property management
 
 | Scope / input | Value | Evidence type |
