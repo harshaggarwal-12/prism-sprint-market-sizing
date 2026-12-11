@@ -7,9 +7,10 @@ result.
 
 ## Run locally
 
-From this folder, install the packages in `requirements.txt` if needed, then run:
+From this folder, install the packages and start the app:
 
 ```powershell
+py -3.10 -m pip install -r requirements.txt
 py -3.10 -m streamlit run app.py
 ```
 
@@ -41,16 +42,40 @@ The formula is:
 Target customers × adoption rate × annual spend per customer = annual TAM
 ```
 
-The sample sector pack is residential property management in Saudi Arabia. Its
-editable example assumptions (10,000 eligible properties, 25% adoption, and
-SAR 3,600 annual management fee per property) produce an illustrative SAR 9.0M
-TAM. These values are not verified market facts or sourced estimates. Replace
-them with researched values before presenting the result. Sourced inputs need
-a source name, URL, and date; assumptions need a written rationale.
+## Sample output: KSA residential property management
 
-The displayed range applies a 10% downside and 20% upside adjustment to the
-base TAM. It is a scenario range, not a statistically derived confidence
-interval. Sensitivity changes each input by ±10% independently.
+| Scope / input | Value | Evidence type |
+|---|---:|---|
+| Geography and base year | Saudi Arabia, 2025 | Scope |
+| Service / customer segment | Residential property management / landlords and property owners | Scope |
+| Eligible properties | 10,000 properties | Illustrative assumption |
+| Property-management adoption | 25% | Illustrative assumption |
+| Annual fee per property | SAR 3,600/property/year (SAR 300/month for demonstration) | Illustrative assumption |
+
+Calculation: `10,000 properties × 25% × SAR 3,600/property/year = SAR 9,000,000/year`.
+
+The dashboard displays SAR 8.1M / SAR 9.0M / SAR 10.8M as low / base / high,
+using a 10% downside and 20% upside scenario adjustment. Its one-at-a-time
+sensitivity view changes each input by ±10% independently.
+
+**Important:** these are demonstration assumptions, not sourced KSA statistics
+or a defensible estimate of the actual market. No external market figures or
+citations are used for this sample. Replace the assumptions with public,
+traceable inputs before presenting a market estimate. For sourced inputs, enter
+the source name, URL, and date in **Sources and confidence**; for assumptions,
+write the rationale there.
+
+## Known limitations
+
+- The default KSA values are placeholders; the app does not contain verified
+  property counts, management fees, or adoption data.
+- Sentence parsing is local, rule-based, and limited to common wording. Review
+  and correct the editable scope fields.
+- The app does not fetch or verify market sources. Optional Gemini suggestions
+  require an API key and are unverified until independently checked.
+- The bottom-up formula assumes a consistent annual spend per customer/property.
+  Brokerage or transaction-based services may need a different input definition.
+- Low/base/high values are scenario adjustments, not confidence intervals.
 
 ## Share
 
@@ -60,6 +85,7 @@ The interactive app is not hosted as a public web page. To share the tool as a
 ZIP, recipients can extract it, install `requirements.txt`, and run:
 
 ```powershell
+py -3.10 -m pip install -r requirements.txt
 py -3.10 -m streamlit run app.py
 ```
 
