@@ -27,6 +27,21 @@ class LocalQuestionParserTests(unittest.TestCase):
         self.assertEqual(result["currency"], "INR")
         self.assertIsNone(result["base_year"])
 
+    def test_extracts_ksa_alias_and_saudi_riyal(self) -> None:
+        result = parse_question_locally(
+            "Estimate TAM for residential property management services "
+            "for landlords in KSA in 2025"
+        )
+
+        self.assertEqual(
+            result["sector"],
+            "residential property management services",
+        )
+        self.assertEqual(result["customer_segment"], "Landlords")
+        self.assertEqual(result["geography"], "Saudi Arabia")
+        self.assertEqual(result["currency"], "SAR")
+        self.assertEqual(result["base_year"], 2025)
+
     @patch("ai_helper.os.getenv", return_value=None)
     def test_parse_question_works_without_an_api_key(self, _getenv) -> None:
         result = parse_question(

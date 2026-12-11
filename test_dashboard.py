@@ -11,25 +11,45 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.exception, app.exception)
         self.assertEqual(
             [metric.value for metric in app.metric],
-            ["USD 30.0M", "USD 27.0M", "USD 36.0M"],
+            ["SAR 9.0M", "SAR 8.1M", "SAR 10.8M"],
         )
         self.assertTrue(
-            any("illustrative assumptions only" in warning.value for warning in app.warning)
+            any("illustrative only" in warning.value for warning in app.warning)
         )
 
     def test_reset_restores_the_example_assumptions(self) -> None:
         app = AppTest.from_file("app.py", default_timeout=10).run()
         app.number_input(key="adoption_rate_percent").set_value(50.0).run()
         app.number_input(key="annual_spend_per_customer").set_value(20000.0).run()
-        self.assertEqual(app.metric[0].value, "USD 100.0M")
+        self.assertEqual(app.metric[0].value, "SAR 100.0M")
 
         app.button(key="reset_to_example").click().run()
 
         self.assertFalse(app.exception, app.exception)
         self.assertEqual(
             [metric.value for metric in app.metric],
-            ["USD 30.0M", "USD 27.0M", "USD 36.0M"],
+            ["SAR 9.0M", "SAR 8.1M", "SAR 10.8M"],
         )
+
+    def test_ksa_service_template_updates_scope_and_clears_assumptions(self) -> None:
+        app = AppTest.from_file("app.py", default_timeout=10).run()
+        app.selectbox(key="real_estate_service_template").select(
+            "Commercial real-estate brokerage"
+        ).run()
+
+        self.assertFalse(app.exception, app.exception)
+        self.assertEqual(
+            app.text_input(key="sector").value,
+            "Commercial real-estate brokerage services",
+        )
+        self.assertEqual(
+            app.text_input(key="customer_segment").value,
+            "Commercial property buyers and sellers",
+        )
+        self.assertEqual(app.text_input(key="geography").value, "Saudi Arabia")
+        self.assertEqual(app.text_input(key="currency").value, "SAR")
+        self.assertEqual(app.number_input(key="number_of_target_customers").value, None)
+        self.assertFalse(app.metric)
 
     @patch.dict("os.environ", {"GEMINI_API_KEY": ""})
     def test_sentence_populates_editable_market_scope_without_api_key(self) -> None:
@@ -79,7 +99,7 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.exception, app.exception)
         self.assertEqual(
             [metric.value for metric in app.metric],
-            ["USD 0", "USD 0", "USD 0"],
+            ["SAR 0", "SAR 0", "SAR 0"],
         )
 
 

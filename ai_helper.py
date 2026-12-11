@@ -160,6 +160,8 @@ GEOGRAPHY_ALIASES = (
     ("United States of America", "USA"),
     ("United Arab Emirates", "UAE"),
     ("United Kingdom", "UK"),
+    ("Kingdom of Saudi Arabia", "Saudi Arabia"),
+    ("Saudi Arabia", "Saudi Arabia"),
     ("United States", "USA"),
     ("North America", "North America"),
     ("South Africa", "South Africa"),
@@ -170,6 +172,8 @@ GEOGRAPHY_ALIASES = (
     ("US", "USA"),
     ("UK", "UK"),
     ("India", "India"),
+    ("KSA", "Saudi Arabia"),
+    ("Saudi", "Saudi Arabia"),
     ("Canada", "Canada"),
     ("Australia", "Australia"),
     ("Germany", "Germany"),
@@ -186,6 +190,7 @@ GEOGRAPHY_CURRENCIES = {
     "USA": "USD",
     "UK": "GBP",
     "India": "INR",
+    "Saudi Arabia": "SAR",
     "Canada": "CAD",
     "Australia": "AUD",
     "Germany": "EUR",
@@ -199,6 +204,10 @@ GEOGRAPHY_CURRENCIES = {
     "South Africa": "ZAR",
 }
 CUSTOMER_SEGMENTS = (
+    ("landlords", r"residential landlords?|commercial landlords?|landlords?"),
+    ("property owners", r"property owners?|real estate owners?"),
+    ("property investors", r"property investors?|real estate investors?"),
+    ("tenants", r"tenants?|renters?"),
     ("commercial offices", r"commercial offices?"),
     ("offices", r"offices?|office buildings?"),
     ("small businesses", r"small businesses|SMBs?"),
@@ -246,7 +255,7 @@ def parse_question_locally(question: str) -> dict[str, Any]:
             geography = geography_match.group(1).strip()
 
     currency_match = re.search(
-        r"\b(USD|EUR|GBP|INR|CAD|AUD|JPY|CNY|SGD|AED|NZD|CHF|ZAR)\b",
+        r"\b(USD|EUR|GBP|INR|SAR|CAD|AUD|JPY|CNY|SGD|AED|NZD|CHF|ZAR)\b",
         text,
         flags=re.IGNORECASE,
     )

@@ -18,6 +18,37 @@ from engine import (
 
 SECTOR_PATH = Path(__file__).parent / "data" / "sectors" / "sample_sector.json"
 INPUT_TYPES = ("Sourced", "Estimate", "Assumption", "AI estimate - unverified")
+CUSTOM_REAL_ESTATE_SERVICE = "Other / custom service"
+KSA_REAL_ESTATE_TEMPLATES = {
+    "Residential property management": {
+        "sector": "Residential property management services",
+        "customer_segment": "Residential landlords and property owners",
+    },
+    "Commercial property management": {
+        "sector": "Commercial property management services",
+        "customer_segment": "Commercial property owners and landlords",
+    },
+    "Residential real-estate brokerage": {
+        "sector": "Residential real-estate brokerage services",
+        "customer_segment": "Residential property buyers and sellers",
+    },
+    "Commercial real-estate brokerage": {
+        "sector": "Commercial real-estate brokerage services",
+        "customer_segment": "Commercial property buyers and sellers",
+    },
+    "Property valuation": {
+        "sector": "Property valuation services",
+        "customer_segment": "Property owners and investors",
+    },
+    "Real-estate facility management": {
+        "sector": "Real-estate facility management services",
+        "customer_segment": "Residential and commercial property owners",
+    },
+}
+KSA_REAL_ESTATE_OPTIONS = (
+    *KSA_REAL_ESTATE_TEMPLATES,
+    CUSTOM_REAL_ESTATE_SERVICE,
+)
 
 
 def _show_ai_result(result: dict, success_message: str) -> bool:
@@ -43,11 +74,45 @@ def _format_currency(value: float, currency: str) -> str:
     return f"{currency} {value:,.0f}"
 
 
+def _clear_assumptions() -> None:
+    for key in (
+        "number_of_target_customers",
+        "adoption_rate_percent",
+        "annual_spend_per_customer",
+    ):
+        st.session_state[key] = None
+    for input_id in input_by_id:
+        st.session_state[f"{input_id}_source_name"] = ""
+        st.session_state[f"{input_id}_source_url"] = ""
+        st.session_state[f"{input_id}_source_date"] = ""
+        st.session_state[f"{input_id}_type"] = "Assumption"
+        st.session_state[f"{input_id}_notes"] = ""
+
+
+def _apply_real_estate_template() -> None:
+    template = KSA_REAL_ESTATE_TEMPLATES.get(
+        st.session_state["real_estate_service_template"]
+    )
+    st.session_state["geography"] = "Saudi Arabia"
+    st.session_state["currency"] = "SAR"
+    if template:
+        st.session_state["sector"] = template["sector"]
+        st.session_state["customer_segment"] = template["customer_segment"]
+    else:
+        st.session_state["sector"] = ""
+        st.session_state["customer_segment"] = ""
+    _clear_assumptions()
+
+
 def _reset_to_example() -> None:
     for key, default in (
         ("sector", sector_pack["sector"]),
         ("geography", sector_pack["geography"]),
         ("customer_segment", sector_pack["customer_segment"]),
+        (
+            "real_estate_service_template",
+            sector_pack.get("service_template", CUSTOM_REAL_ESTATE_SERVICE),
+        ),
         ("base_year", sector_pack["base_year"]),
         ("currency", sector_pack["currency"]),
         ("market_question", ""),
@@ -80,6 +145,10 @@ for key, default in (
     ("sector", sector_pack["sector"]),
     ("geography", sector_pack["geography"]),
     ("customer_segment", sector_pack["customer_segment"]),
+    (
+        "real_estate_service_template",
+        sector_pack.get("service_template", CUSTOM_REAL_ESTATE_SERVICE),
+    ),
     ("base_year", sector_pack["base_year"]),
     ("currency", sector_pack["currency"]),
     ("market_question", ""),
@@ -127,21 +196,28 @@ if st.button(
     with st.spinner("Reading your market-sizing question..."):
         parsed = parse_question_locally(question)
     if _show_ai_result(parsed, "Review the extracted details below."):
-        for field in ("sector", "geography", "customer_segment", "currency"):
-            st.session_state[field] = parsed.get(field) or ""
+        parsed_sector = parsed.get("sector") or ""
+        matching_template = next(
+            (
+                name
+                for name, template in KSA_REAL_ESTATE_TEMPLATES.items()
+                if template["sector"].casefold() == parsed_sector.casefold()
+            ),
+            CUSTOM_REAL_ESTATE_SERVICE,
+        )
+        st.session_state["real_estate_service_template"] = matching_template
+        st.session_state["sector"] = parsed_sector
+        st.session_state["geography"] = parsed.get("geography") or ""
+        st.session_state["currency"] = parsed.get("currency") or ""
+        st.session_state["customer_segment"] = (
+            parsed.get("customer_segment")
+            or KSA_REAL_ESTATE_TEMPLATES.get(matching_template, {}).get(
+                "customer_segment",
+                "",
+            )
+        )
         st.session_state["base_year"] = parsed.get("base_year") or sector_pack["base_year"]
-        for key in (
-            "number_of_target_customers",
-            "adoption_rate_percent",
-            "annual_spend_per_customer",
-        ):
-            st.session_state[key] = None
-        for input_id in input_by_id:
-            st.session_state[f"{input_id}_source_name"] = ""
-            st.session_state[f"{input_id}_source_url"] = ""
-            st.session_state[f"{input_id}_source_date"] = ""
-            st.session_state[f"{input_id}_type"] = "Assumption"
-            st.session_state[f"{input_id}_notes"] = ""
+        _clear_assumptions()
         missing_fields = [
             label
             for key, label in (
@@ -156,10 +232,29 @@ if st.button(
                 "Enter it in the fields below."
             )
 
+st.selectbox(
+    "Choose a KSA real-estate service (optional)",
+    KSA_REAL_ESTATE_OPTIONS,
+    key="real_estate_service_template",
+    on_change=_apply_real_estate_template,
+    help="A preset fills the service and customer segment. Choose the custom option or edit the fields below for another market.",
+)
 scope_columns = st.columns(3)
-scope_columns[0].text_input("Service industry / category", key="sector")
-scope_columns[1].text_input("Geography", key="geography")
-scope_columns[2].text_input("Customer segment", key="customer_segment")
+scope_columns[0].text_input(
+    "Service industry / category",
+    key="sector",
+    on_change=_clear_assumptions,
+)
+scope_columns[1].text_input(
+    "Geography",
+    key="geography",
+    on_change=_clear_assumptions,
+)
+scope_columns[2].text_input(
+    "Customer segment",
+    key="customer_segment",
+    on_change=_clear_assumptions,
+)
 year_columns = st.columns(2)
 year_columns[0].number_input(
     "Base year",
@@ -167,8 +262,14 @@ year_columns[0].number_input(
     max_value=2200,
     step=1,
     key="base_year",
+    on_change=_clear_assumptions,
 )
-year_columns[1].text_input("Currency code", key="currency", max_chars=8)
+year_columns[1].text_input(
+    "Currency code",
+    key="currency",
+    max_chars=8,
+    on_change=_clear_assumptions,
+)
 
 st.caption(
     f"{st.session_state['sector']} · {st.session_state['geography']} · "
@@ -186,12 +287,12 @@ with st.container(border=True):
     )
     assumption_columns = st.columns(3)
     customers = assumption_columns[0].number_input(
-        "How many potential customers?",
+        "How many potential customers or properties?",
         min_value=0,
         step=1,
         key="number_of_target_customers",
         placeholder="Enter customer count",
-        help="Potential customers in the selected geography and segment.",
+        help="Potential customers or eligible properties in the selected geography and segment.",
     )
     adoption_percent = assumption_columns[1].number_input(
         "What adoption rate should we assume (%)?",
@@ -203,7 +304,7 @@ with st.container(border=True):
         help="The share of potential customers expected to buy this service.",
     )
     annual_spend = assumption_columns[2].number_input(
-        f"What is annual spend per customer ({st.session_state['currency']})?",
+        f"What is annual spend per customer or property ({st.session_state['currency']})?",
         min_value=0.0,
         step=100.0,
         key="annual_spend_per_customer",

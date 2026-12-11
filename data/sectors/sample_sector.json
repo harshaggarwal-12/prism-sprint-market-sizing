@@ -1,45 +1,46 @@
 {
-  "sector": "Commercial cleaning services",
-  "geography": "USA",
-  "customer_segment": "Offices",
+  "service_template": "Residential property management",
+  "sector": "Residential property management services",
+  "geography": "Saudi Arabia",
+  "customer_segment": "Residential landlords and property owners",
   "base_year": 2025,
-  "currency": "USD",
+  "currency": "SAR",
   "method": "bottom-up",
-  "formula": "Number of target customers × adoption rate × annual spend per customer",
-  "demo_note": "The starting values below are illustrative assumptions only, not verified market facts or sourced estimates. Replace them with researched inputs before presenting this result.",
+  "formula": "Eligible residential properties × property-management adoption rate × annual management fee per property",
+  "demo_note": "The default SAR 9.0M result is illustrative only, not a researched KSA market estimate. Replace every assumption with a supported local figure or clearly labeled proxy before presenting it.",
   "inputs": [
     {
       "id": "number_of_target_customers",
-      "label": "Number of target customers",
+      "label": "Eligible residential properties",
       "value": 10000,
-      "unit": "customers",
+      "unit": "properties",
       "type": "Assumption",
       "source_name": "",
       "source_url": "",
       "source_date": "",
-      "notes": "Illustrative demo assumption only. Replace with a researched count for the selected geography and customer segment."
+      "notes": "Illustrative placeholder only (10,000 potential properties). Not a sourced count; replace with a verified estimate for the selected KSA area and property type."
     },
     {
       "id": "adoption_rate",
-      "label": "Adoption rate",
+      "label": "Property-management adoption rate",
       "value": 0.25,
       "unit": "fraction",
       "type": "Assumption",
       "source_name": "",
       "source_url": "",
       "source_date": "",
-      "notes": "Illustrative demo assumption only. Replace with a researched adoption rate or a clearly justified proxy."
+      "notes": "Illustrative 25% assumption only. Replace with a researched share of eligible residential properties using third-party management."
     },
     {
       "id": "annual_spend_per_customer",
-      "label": "Annual spend per customer",
-      "value": 12000,
-      "unit": "USD/customer/year",
+      "label": "Annual management fee per property",
+      "value": 3600,
+      "unit": "SAR/property/year",
       "type": "Assumption",
       "source_name": "",
       "source_url": "",
       "source_date": "",
-      "notes": "Illustrative demo assumption only. Replace with researched annual spend per customer."
+      "notes": "Illustrative SAR 3,600 per property/year (SAR 300/month solely for demonstration). Replace with a supported local fee estimate."
     }
   ]
 }
